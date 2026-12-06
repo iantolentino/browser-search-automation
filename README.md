@@ -1,43 +1,47 @@
-# Bing Search Automator
+# Bing Rewards Automation
 
-The **Bing Search Automator** is a simple desktop tool built with Python and Tkinter that automatically performs multiple Bing searches using randomized queries.  
-It’s useful for automating repetitive searches, simulating browsing, or quickly generating query ideas.  
+A small Python desktop app that automates Bing searches using randomized queries. The app is controlled in its window; the terminal launchers below set up its Python packages temporarily, start it, and remove the temporary environment when it exits.
 
-## ✨ Features
-- 🎯 **Automated searches** — runs up to 35 searches by default.  
-- 🔀 **Randomized queries** — combines topics with modifiers for variety.  
-- 🌐 **Browser integration** — works with your default browser (tested with Microsoft Edge).  
-- 🖥️ **Simple GUI** — start/stop buttons with real-time status updates.   
-- ⚡ **Lightweight EXE** — no need to install Python, just run the provided `.exe`.  
+## Requirements
 
-## 📦 Installation
-1. Download the latest **`.exe` file** from the release or the provided package.  
-2. Place it anywhere on your computer.  
-3. Double-click to run — no setup required.  
+- Python 3.10 or later
+- Tkinter included with Python
+- Internet access on the first launch (to install the packages into a temporary folder)
 
-## 🚀 Usage
-1. Open the **Bing Search Automator**.  
-2. Click **Start**.  
-3. Within 3 seconds, switch focus to your browser (Microsoft Edge recommended).  
-4. The program will:  
-   - Open a new tab.  
-   - Type a randomized query.  
-   - Wait briefly, then close the tab.  
-   - Repeat until it reaches the set maximum (default: 35).  
-5. Click **Stop** anytime to end the automation early.  
+On macOS, install a Python distribution that includes Tkinter, such as the official Python installer. macOS may also ask you to allow the terminal app to control your computer under **System Settings → Privacy & Security → Accessibility**.
 
-## ⚙️ Configuration
-- **Default maximum searches**: 35  
-- You can change this in the script (`max_searches` variable) if running from source.  
+## Run from a terminal
 
-## 🛠️ Tech Stack
-- **Python** (threading, random, time)  
-- **Tkinter** (GUI)  
-- **PyAutoGUI** (keyboard automation)  
+### Windows
 
-## ⚠️ Disclaimer
-This project is for **educational purposes only**.  
-Use responsibly — automated searches may violate Bing or browser terms of service.  
+Open PowerShell or Command Prompt in the project folder and run:
 
-## 📜 License
-MIT License. Free to use and modify.  
+```powershell
+.\run_windows.bat
+```
+
+The launcher uses the Python `py` launcher (`py -3`) when available, or falls back to `python`.
+
+### macOS
+
+In Terminal, go to the project folder and run:
+
+```sh
+sh ./run_mac.sh
+```
+
+The terminal stays open while the app is running. When you click the app window’s **X**, a “Cleaning temporary files…” dialog appears and closes after the temporary Python environment is removed. No packages or pip download cache are kept in your normal Python environment.
+
+## Run directly with Python
+
+You can also set up a virtual environment yourself and install the packages listed in `requirements.txt`, then run `python bing_rewards_automation.py`.
+
+## Notes
+
+- The app opens new browser tabs and types search queries. Keep the intended browser available and follow any browser or service rules that apply to automated activity.
+- The default search count is 30 and can be changed in the app window.
+- If the computer is powered off or the cleanup dialog is forcibly closed, the operating system may interrupt cleanup.
+
+## License
+
+MIT License.

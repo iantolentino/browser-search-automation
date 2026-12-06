@@ -6,6 +6,9 @@ from tkinter import ttk, messagebox
 import pyautogui
 import pygame
 from datetime import timedelta 
+import sys
+import os
+import subprocess
   
 # ------------------ Configuration ------------------ #
 topics = [
@@ -29,6 +32,7 @@ search_count = 0
 max_searches = 30
 avg_time_per_search = 6.5  # seconds (rough estimate)
 remaining_time = 0
+browser_modifier = 'command' if sys.platform == 'darwin' else 'ctrl'
 
 # ------------------ Play Notification ------------------ #
 def play_notification():
@@ -96,11 +100,11 @@ def start_searching():
                 q = next_query()
                 status_var.set(f"Search {search_count+1}/{max_searches}: {q}")
 
-                pyautogui.hotkey('ctrl', 't')
+                pyautogui.hotkey(browser_modifier, 't')
                 time.sleep(1)
                 type_query_fast(q)
                 time.sleep(2)
-                pyautogui.hotkey('ctrl', 'w')
+                pyautogui.hotkey(browser_modifier, 'w')
 
                 search_count += 1
 
@@ -118,6 +122,37 @@ def stop_searching():
     global searching
     searching = False
     status_var.set("Stopped ❌")
+
+# ------------------ Cleanup on Window Close ------------------ #
+def close_app():
+    temp_env = os.environ.get("BING_REWARDS_TEMP_DIR")
+    if temp_env:
+        marker = os.path.join(temp_env, "cleanup_delegated")
+        try:
+            with open(marker, "w", encoding="utf-8"):
+                pass
+            helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cleanup_status.py")
+            python = getattr(sys, "_base_executable", sys.executable)
+            options = {}
+            if sys.platform == "win32":
+                options["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+            else:
+                options["start_new_session"] = True
+            subprocess.Popen(
+                [python, helper, temp_env, str(os.getpid())],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                close_fds=True,
+                **options,
+            )
+        except Exception as error:
+            try:
+                os.remove(marker)
+            except OSError:
+                pass
+            messagebox.showerror("Cleanup could not start", f"The temporary files will be removed by the terminal launcher.\n\n{error}")
+    app.destroy()
 
 # ------------------ GUI Setup ------------------ #
 app = tk.Tk()
@@ -162,6 +197,7 @@ btn_frame.pack(pady=10)
 ttk.Button(btn_frame, text="▶ Start", command=start_searching).grid(row=0, column=0, padx=8)
 ttk.Button(btn_frame, text="⏹ Stop", command=stop_searching).grid(row=0, column=1, padx=8)
 
+app.protocol("WM_DELETE_WINDOW", close_app)
 app.mainloop()
 
 
