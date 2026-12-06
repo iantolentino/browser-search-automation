@@ -2,7 +2,7 @@
 set -eu
 
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-TEMP_ENV=$(mktemp -d "${TMPDIR:-/tmp}/bing-rewards.XXXXXX")
+TEMP_ENV=$(mktemp -d "${TMPDIR:-/tmp}/bing-rewards-XXXXXX")
 
 cleanup() {
     if [ ! -e "$TEMP_ENV/cleanup_delegated" ]; then
@@ -28,4 +28,6 @@ python3 -m venv "$TEMP_ENV/venv"
 export PYTHONDONTWRITEBYTECODE=1
 BING_REWARDS_TEMP_DIR="$TEMP_ENV"
 export BING_REWARDS_TEMP_DIR
+BING_REWARDS_DOWNLOAD_DIR=${BING_REWARDS_DOWNLOAD_DIR:-}
+export BING_REWARDS_DOWNLOAD_DIR
 "$TEMP_ENV/venv/bin/python" "$PROJECT_DIR/bing_rewards_automation.py"

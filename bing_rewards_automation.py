@@ -128,9 +128,14 @@ def close_app():
     temp_env = os.environ.get("BING_REWARDS_TEMP_DIR")
     if temp_env:
         marker = os.path.join(temp_env, "cleanup_delegated")
+        download_dir = os.environ.get("BING_REWARDS_DOWNLOAD_DIR")
+        download_marker = os.path.join(download_dir, "cleanup_delegated") if download_dir else None
         try:
             with open(marker, "w", encoding="utf-8"):
                 pass
+            if download_marker:
+                with open(download_marker, "w", encoding="utf-8"):
+                    pass
             helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cleanup_status.py")
             python = getattr(sys, "_base_executable", sys.executable)
             options = {}
@@ -139,7 +144,7 @@ def close_app():
             else:
                 options["start_new_session"] = True
             subprocess.Popen(
-                [python, helper, temp_env, str(os.getpid())],
+                [python, helper, temp_env, str(os.getpid()), download_dir or ""],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -151,6 +156,11 @@ def close_app():
                 os.remove(marker)
             except OSError:
                 pass
+            if download_marker:
+                try:
+                    os.remove(download_marker)
+                except OSError:
+                    pass
             messagebox.showerror("Cleanup could not start", f"The temporary files will be removed by the terminal launcher.\n\n{error}")
     app.destroy()
 

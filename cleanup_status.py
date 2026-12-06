@@ -37,15 +37,22 @@ def process_is_running(pid):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         return 2
     temp_dir = os.path.abspath(sys.argv[1])
     parent_pid = int(sys.argv[2])
+    download_dir = os.path.abspath(sys.argv[3]) if sys.argv[3] else None
     temp_root = os.path.normcase(os.path.abspath(tempfile.gettempdir()))
-    if (
-        os.path.normcase(os.path.dirname(temp_dir)) != temp_root
-        or not os.path.basename(temp_dir).startswith("bing-rewards")
-    ):
+
+    def is_managed_temp(path, prefix):
+        return (
+            os.path.normcase(os.path.dirname(path)) == temp_root
+            and os.path.basename(path).startswith(prefix)
+        )
+
+    if not is_managed_temp(temp_dir, "bing-rewards"):
+        return 2
+    if download_dir and not is_managed_temp(download_dir, "bing-rewards-source-"):
         return 2
 
     window = tk.Tk()
@@ -64,11 +71,12 @@ def main():
         if process_is_running(parent_pid):
             window.after(100, check_and_clean)
             return
-        while os.path.exists(temp_dir):
-            try:
-                shutil.rmtree(temp_dir)
-            except OSError:
-                time.sleep(0.1)
+        for path in (temp_dir, download_dir):
+            while path and os.path.exists(path):
+                try:
+                    shutil.rmtree(path)
+                except OSError:
+                    time.sleep(0.1)
         window.destroy()
 
     window.after(100, check_and_clean)

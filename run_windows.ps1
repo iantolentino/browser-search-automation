@@ -1,3 +1,5 @@
+param([string]$DownloadRoot)
+
 $ErrorActionPreference = 'Stop'
 
 $projectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -31,6 +33,7 @@ try {
 
     $env:PYTHONDONTWRITEBYTECODE = '1'
     $env:BING_REWARDS_TEMP_DIR = $tempEnv
+    if ($DownloadRoot) { $env:BING_REWARDS_DOWNLOAD_DIR = $DownloadRoot }
     & $venvPython (Join-Path $projectDir 'bing_rewards_automation.py')
     $exitCode = $LASTEXITCODE
 } catch {
@@ -39,6 +42,9 @@ try {
 } finally {
     if ((Test-Path -LiteralPath $tempEnv) -and -not (Test-Path -LiteralPath $cleanupMarker)) {
         Remove-Item -LiteralPath $tempEnv -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if ($DownloadRoot -and (Test-Path -LiteralPath $DownloadRoot) -and -not (Test-Path -LiteralPath (Join-Path $DownloadRoot 'cleanup_delegated'))) {
+        Remove-Item -LiteralPath $DownloadRoot -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 
