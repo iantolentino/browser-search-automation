@@ -1,6 +1,6 @@
-# Bing Rewards Automation
+# Browser Search Automation
 
-A small Python desktop app that automates Bing searches using randomized queries. The terminal launchers fetch the current source, set up the required Python packages temporarily, start the app, and remove the downloaded files and temporary environment when it exits.
+A small Python desktop app that automates browser searches using randomized queries. The terminal launchers fetch the current source, set up the required Python packages temporarily, start the app, and remove the downloaded files and temporary environment when it exits.
 
 ## Requirements
 
