@@ -17,7 +17,7 @@ On macOS, install a Python distribution that includes Tkinter, such as the offic
 Open PowerShell and paste this command. It downloads the current `main` branch to a temporary folder, then runs the downloaded PowerShell launcher:
 
 ```powershell
-$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $d=Join-Path $env:TEMP ('bing-rewards-source-'+[guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $d | Out-Null; try { Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/iantolentino/Bingauto/archive/refs/heads/main.zip' -OutFile (Join-Path $d 'repo.zip'); Expand-Archive -LiteralPath (Join-Path $d 'repo.zip') -DestinationPath $d; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $d 'Bingauto-main\run_windows.ps1') -DownloadRoot $d; if ($LASTEXITCODE -ne 0) { throw 'Bing Rewards launcher failed.' } } finally { if ((Test-Path -LiteralPath $d) -and -not (Test-Path -LiteralPath (Join-Path $d 'cleanup_delegated'))) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue } }
+$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $d=Join-Path $env:TEMP ('bing-rewards-source-'+[guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $d | Out-Null; try { Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/iantolentino/browser-search-automatio/archive/refs/heads/main.zip' -OutFile (Join-Path $d 'repo.zip'); Expand-Archive -LiteralPath (Join-Path $d 'repo.zip') -DestinationPath $d; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $d 'Bingauto-main\run_windows.ps1') -DownloadRoot $d; if ($LASTEXITCODE -ne 0) { throw 'Bing Rewards launcher failed.' } } finally { if ((Test-Path -LiteralPath $d) -and -not (Test-Path -LiteralPath (Join-Path $d 'cleanup_delegated'))) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue } }
 ```
 
 The downloaded launcher uses Python's `py` launcher (`py -3`) when available, or falls back to `python`.
@@ -31,7 +31,7 @@ Open Terminal and paste this command. It downloads the current `main` branch and
   set -eu
   d=$(mktemp -d "${TMPDIR:-/tmp}/bing-rewards-source-XXXXXX")
   trap '[ -e "$d/cleanup_delegated" ] || rm -rf "$d"' EXIT
-  curl -fsSL 'https://github.com/iantolentino/Bingauto/archive/refs/heads/main.zip' -o "$d/repo.zip"
+  curl -fsSL 'https://github.com/iantolentino/browser-search-automatio/archive/refs/heads/main.zip' -o "$d/repo.zip"
   unzip -q "$d/repo.zip" -d "$d"
   BING_REWARDS_DOWNLOAD_DIR="$d" sh "$d/Bingauto-main/run_mac.sh"
 )
